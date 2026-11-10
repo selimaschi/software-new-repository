@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}{{ entreprise.raison_sociale }}{% endblock %}
+
+{% block content %}
+<p><a href="{% url 'entreprises:liste' %}">← Retour à la liste</a></p>
+
+<div class="carte">
+  <h2>{{ entreprise.raison_sociale }} <span class="badge">{{ entreprise.get_type_entreprise_display }}</span></h2>
+  <ul>
+    <li>Matricule fiscal : {{ entreprise.matricule_fiscal }}</li>
+    <li>Responsable : {{ entreprise.utilisateur.username }}
+      ({{ entreprise.utilisateur.email|default:"e-mail non renseigné" }})</li>
+    <li>Téléphone : {{ entreprise.utilisateur.telephone|default:"non renseigné" }}</li>
+    <li>Inscrite le {{ entreprise.created_at|date:"d/m/Y" }}</li>
+  </ul>
+  <p>{{ entreprise.adresse|linebreaksbr }}</p>
+</div>
+
+{% if entreprise.type_entreprise == 'transporteur' %}
+  <h3>{{ vehicules|length }} véhicule{{ vehicules|length|pluralize }}</h3>
+  <ul>
+    {% for vehicule in vehicules %}
+      <li><a href="{% url 'vehicules:detail' vehicule.pk %}">{{ vehicule.immatriculation }}</a>
+        — {{ vehicule.get_type_vehicule_display }}, {{ vehicule.capacite_kg }} kg
+        ({{ vehicule.disponible|yesno:"disponible,indisponible" }})</li>
+    {% empty %}
+      <li class="vide">Aucun véhicule.</li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <h3>{{ expeditions|length }} expédition{{ expeditions|length|pluralize }}</h3>
+  <ul>
+    {% for expedition in expeditions %}
+      <li><a href="{% url 'expeditions:detail' expedition.reference %}">{{ expedition.reference }}</a>
+        — {{ expedition.ville_depart }} → {{ expedition.ville_arrivee }}
+        ({{ expedition.get_statut_display }})</li>
+    {% empty %}
+      <li class="vide">Aucune expédition.</li>
+    {% endfor %}
+  </ul>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Offre n°{{ offre.pk }}{% endblock %}
+
+{% block content %}
+<p><a href="{% url 'offres:liste' %}">← Retour à la liste</a></p>
+
+<div class="carte">
+  <h2>Offre n°{{ offre.pk }} <span class="badge">{{ offre.get_statut_display }}</span></h2>
+  <ul>
+    <li>Expédition :
+      <a href="{% url 'expeditions:detail' offre.expedition.reference %}">{{ offre.expedition.reference }}</a>
+      ({{ offre.expedition.ville_depart }} → {{ offre.expedition.ville_arrivee }},
+      {{ offre.expedition.poids_kg|floatformat:0 }} kg)
+    </li>
+    <li>Transporteur :
+      <a href="{% url 'entreprises:detail' offre.transporteur.pk %}">{{ offre.transporteur.raison_sociale }}</a>
+    </li>
+    <li>Véhicule :
+      <a href="{% url 'vehicules:detail' offre.vehicule.pk %}">{{ offre.vehicule }}</a>
+    </li>
+    <li>Prix : {{ offre.prix|floatformat:2 }} TND</li>
+    <li>Délai : {{ offre.delai_jours }} jour{{ offre.delai_jours|pluralize }}</li>
+    <li>Proposée le {{ offre.date_proposition|date:"d/m/Y" }}
+      (il y a {{ offre.created_at|timesince }})</li>
+  </ul>
+
+  {% if peut_supprimer %}
+    <a class="btn btn-danger" href="{% url 'offres:supprimer' offre.pk %}">Supprimer</a>
+  {% else %}
+    <p><small>Une offre acceptée ne peut pas être supprimée.</small></p>
+  {% endif %}
+</div>
+{% endblock %}

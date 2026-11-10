@@ -1,3 +1,68 @@
-from django.shortcuts import render
+from django.contrib import messages
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_http_methods
 
-# Create your views here.
+from .models import Expedition
+
+STATUTS_SUPPRIMABLES = (Expedition.Statut.PUBLIEE, Expedition.Statut.ANNULEE)
+
+
+def liste_expeditions(request):
+    expeditions = (
+        Expedition.objects
+        .filter(statut=Expedition.Statut.PUBLIEE)
+        .select_related('entreprise')
+        .order_by('-created_at')
+    )
+    return render(request, 'expeditions/liste.html', {'expeditions': expeditions})
+
+
+def detail_expedition(request, reference):
+    expedition = get_object_or_404(
+        Expedition.objects.select_related('entreprise'), reference=reference
+    )
+    offres = (
+        expedition.offres
+        .select_related('transporteur', 'vehicule')
+        .order_by('-date_proposition', '-created_at')
+    )
+    return render(
+        request,
+        'expeditions/detail.html',
+        {
+            'expedition': expedition,
+            'offres': offres,
+            'peut_supprimer': expedition.statut in STATUTS_SUPPRIMABLES,
+        },
+    )
+
+
+@require_http_methods(['GET', 'POST'])
+def supprimer_expedition(request, reference):
+    """GET : page de confirmation (aucun effet). POST : suppression réelle."""
+    expedition = get_object_or_404(Expedition, reference=reference)
+
+    if expedition.statut not in STATUTS_SUPPRIMABLES:
+        messages.error(
+            request,
+            f"L'expédition {expedition.reference} est « {expedition.get_statut_display()} » : "
+            "seules les expéditions publiées ou annulées peuvent être supprimées.",
+        )
+        return redirect('expeditions:detail', reference=expedition.reference)
+
+    if request.method == 'POST':
+        expedition.delete()
+        messages.success(request, f'Expédition {reference} supprimée.')
+        return redirect('expeditions:liste')
+
+    return render(
+        request,
+        'confirmer_suppression.html',
+        {
+            'titre': f"Supprimer l'expédition {expedition.reference}",
+            'objet': f'{expedition.reference} — {expedition.ville_depart} → {expedition.ville_arrivee}',
+            'consequence': f'{expedition.offres.count()} offre(s) liée(s) seront également supprimée(s).',
+            'url_annuler': 'expeditions:detail',
+            'arg_annuler': expedition.reference,
+        },
+    )

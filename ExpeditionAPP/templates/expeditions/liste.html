@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Expéditions disponibles{% endblock %}
+
+{% block content %}
+<h2>Expéditions publiées ({{ expeditions|length }})</h2>
+<ul>
+  {% for expedition in expeditions %}
+    <li>
+      <a href="{% url 'expeditions:detail' expedition.reference %}">{{ expedition.reference }}</a>
+      — {{ expedition.ville_depart }} → {{ expedition.ville_arrivee }}
+      ({{ expedition.poids_kg|floatformat:0 }} kg,
+       souhaitée le {{ expedition.date_souhaitee|date:"d/m/Y" }})
+      <br>
+      <small>{{ expedition.entreprise.raison_sociale|upper }} —
+        {{ expedition.description|default:"Aucune description fournie."|truncatewords:15 }}</small>
+    </li>
+  {% empty %}
+    <li class="vide">Aucune expédition disponible pour le moment.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

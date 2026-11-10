@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}TransConnect{% endblock %} — TransConnect</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; background: #f6f7f9; color: #222; }
+    nav { background: #12355b; padding: .8rem 1.5rem; display: flex; gap: 1.2rem; align-items: center; }
+    nav a { color: #fff; text-decoration: none; font-weight: 500; }
+    nav a:hover { text-decoration: underline; }
+    nav .marque { font-weight: 700; font-size: 1.1rem; margin-right: auto; }
+    main { max-width: 1000px; margin: 1.5rem auto; padding: 0 1rem; }
+    table { width: 100%; border-collapse: collapse; background: #fff; }
+    th, td { padding: .5rem .7rem; border-bottom: 1px solid #e3e6ea; text-align: left; }
+    th { background: #eef1f5; }
+    .carte { background: #fff; padding: 1rem 1.2rem; border-radius: 6px; margin-bottom: 1rem; }
+    .badge { padding: .1rem .5rem; border-radius: 10px; background: #dde5f0; font-size: .85rem; }
+    .messages { list-style: none; padding: 0; }
+    .messages li { padding: .6rem 1rem; border-radius: 4px; margin-bottom: .5rem; background: #e7f1ff; }
+    .messages .success { background: #def5e4; }
+    .messages .error { background: #fde3e3; }
+    .btn { display: inline-block; padding: .4rem .9rem; border-radius: 4px; border: 0; cursor: pointer;
+           background: #12355b; color: #fff; text-decoration: none; font-size: 1rem; }
+    .btn-danger { background: #b3261e; }
+    .btn-secondaire { background: #6b7785; }
+    small, .vide { color: #666; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a class="marque" href="{% url 'accueil' %}">TransConnect</a>
+    <a href="{% url 'expeditions:liste' %}">Expéditions</a>
+    <a href="{% url 'vehicules:liste' %}">Véhicules</a>
+    <a href="{% url 'offres:liste' %}">Offres</a>
+    <a href="{% url 'entreprises:liste' %}">Entreprises</a>
+    <a href="{% url 'admin:index' %}">Administration</a>
+  </nav>
+  <main>
+    {% if messages %}
+      <ul class="messages">
+        {% for message in messages %}
+          <li class="{{ message.tags }}">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

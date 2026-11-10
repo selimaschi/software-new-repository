@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Expédition {{ expedition.reference }}{% endblock %}
+
+{% block content %}
+<p><a href="{% url 'expeditions:liste' %}">← Retour à la liste</a></p>
+
+<div class="carte">
+  <h2>{{ expedition.reference }} <span class="badge">{{ expedition.get_statut_display }}</span></h2>
+  <p>{{ expedition.ville_depart }} → {{ expedition.ville_arrivee }}</p>
+  <ul>
+    <li>Poids : {{ expedition.poids_kg|floatformat:2 }} kg</li>
+    <li>Date souhaitée : {{ expedition.date_souhaitee|date:"l d F Y" }}</li>
+    <li>Chargeur :
+      <a href="{% url 'entreprises:detail' expedition.entreprise.pk %}">{{ expedition.entreprise.raison_sociale }}</a>
+    </li>
+    <li>Publiée il y a {{ expedition.created_at|timesince }}</li>
+  </ul>
+  <p>{{ expedition.description|default:"Aucune description fournie."|linebreaksbr }}</p>
+
+  {% if peut_supprimer %}
+    <a class="btn btn-danger" href="{% url 'expeditions:supprimer' expedition.reference %}">Supprimer</a>
+  {% endif %}
+</div>
+
+<h3>{{ offres|length }} offre{{ offres|length|pluralize }}</h3>
+<table>
+  <thead>
+    <tr><th>N°</th><th>Transporteur</th><th>Véhicule</th><th>Prix</th><th>Délai</th><th>Statut</th><th>Proposée le</th></tr>
+  </thead>
+  <tbody>
+    {% for offre in offres %}
+      <tr>
+        <td><a href="{% url 'offres:detail' offre.pk %}">#{{ offre.pk }}</a></td>
+        <td>{{ offre.transporteur.raison_sociale }}</td>
+        <td><a href="{% url 'vehicules:detail' offre.vehicule.pk %}">{{ offre.vehicule.immatriculation }}</a></td>
+        <td>{{ offre.prix|floatformat:2 }} TND</td>
+        <td>{{ offre.delai_jours }} jour{{ offre.delai_jours|pluralize }}</td>
+        <td>{{ offre.get_statut_display }}</td>
+        <td>{{ offre.date_proposition|date:"d/m/Y" }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="7" class="vide">Aucune offre pour cette expédition.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
