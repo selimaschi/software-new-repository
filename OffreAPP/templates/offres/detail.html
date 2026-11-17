@@ -25,6 +25,7 @@
       (il y a {{ offre.created_at|timesince }})</li>
   </ul>
 
+  <a class="btn" href="{% url 'offres:modifier' offre.pk %}">Modifier</a>
   {% if peut_supprimer %}
     <a class="btn btn-danger" href="{% url 'offres:supprimer' offre.pk %}">Supprimer</a>
   {% else %}

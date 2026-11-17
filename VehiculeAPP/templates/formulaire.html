@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}{{ titre }}{% endblock %}
+
+{% block content %}
+<style>
+  .formulaire p { margin: 0 0 1rem; }
+  .formulaire label { display: block; font-weight: 600; margin-bottom: .25rem; }
+  .formulaire input[type=text], .formulaire input[type=number], .formulaire input[type=date],
+  .formulaire select, .formulaire textarea { width: 100%; max-width: 440px; padding: .4rem; box-sizing: border-box; }
+  .formulaire .helptext { display: block; color: #666; font-size: .85rem; }
+  .formulaire .errorlist { color: #b3261e; margin: 0 0 .3rem; padding-left: 1rem; }
+</style>
+<div class="carte formulaire">
+  <h2>{{ titre }}</h2>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn">{{ libelle_bouton|default:"Enregistrer" }}</button>
+    <a class="btn btn-secondaire" href="{{ url_annuler }}">Annuler</a>
+  </form>
+</div>
+{% endblock %}

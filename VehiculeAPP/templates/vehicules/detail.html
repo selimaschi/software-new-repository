@@ -17,6 +17,7 @@
     <li>Enregistré le {{ vehicule.created_at|date:"d/m/Y" }}, modifié il y a {{ vehicule.updated_at|timesince }}</li>
   </ul>
 
+  <a class="btn" href="{% url 'vehicules:modifier' vehicule.pk %}">Modifier</a>
   {% if peut_supprimer %}
     <a class="btn btn-danger" href="{% url 'vehicules:supprimer' vehicule.pk %}">Supprimer</a>
   {% else %}

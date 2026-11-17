@@ -15,6 +15,7 @@
     <li>Inscrite le {{ entreprise.created_at|date:"d/m/Y" }}</li>
   </ul>
   <p>{{ entreprise.adresse|linebreaksbr }}</p>
+  <a class="btn" href="{% url 'entreprises:modifier' entreprise.pk %}">Modifier</a>
 </div>
 
 {% if entreprise.type_entreprise == 'transporteur' %}

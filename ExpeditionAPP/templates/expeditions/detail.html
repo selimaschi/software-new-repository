@@ -18,6 +18,7 @@
   </ul>
   <p>{{ expedition.description|default:"Aucune description fournie."|linebreaksbr }}</p>
 
+  <a class="btn" href="{% url 'expeditions:modifier' expedition.reference %}">Modifier</a>
   {% if peut_supprimer %}
     <a class="btn btn-danger" href="{% url 'expeditions:supprimer' expedition.reference %}">Supprimer</a>
   {% endif %}

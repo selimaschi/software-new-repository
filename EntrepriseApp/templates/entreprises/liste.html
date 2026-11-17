@@ -4,6 +4,7 @@
 
 {% block content %}
 <h2>Entreprises ({{ entreprises|length }})</h2>
+<p><a class="btn" href="{% url 'entreprises:creer' %}">+ Nouvelle entreprise</a></p>
 <table>
   <thead>
     <tr><th>Raison sociale</th><th>Matricule fiscal</th><th>Type</th><th>Véhicules</th><th>Expéditions</th></tr>

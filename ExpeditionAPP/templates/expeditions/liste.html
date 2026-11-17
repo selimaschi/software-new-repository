@@ -4,6 +4,7 @@
 
 {% block content %}
 <h2>Expéditions publiées ({{ expeditions|length }})</h2>
+<p><a class="btn" href="{% url 'expeditions:creer' %}">+ Nouvelle expédition</a></p>
 <ul>
   {% for expedition in expeditions %}
     <li>

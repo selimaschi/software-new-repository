@@ -4,6 +4,7 @@
 
 {% block content %}
 <h2>Offres ({{ offres|length }})</h2>
+<p><a class="btn" href="{% url 'offres:creer' %}">+ Nouvelle offre</a></p>
 <table>
   <thead>
     <tr><th>N°</th><th>Expédition</th><th>Transporteur</th><th>Véhicule</th><th>Prix</th><th>Délai</th><th>Statut</th></tr>

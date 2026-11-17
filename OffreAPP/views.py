@@ -1,7 +1,9 @@
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 
+from .forms import OffreForm
 from .models import Offre
 
 
@@ -45,10 +47,53 @@ def supprimer_offre(request, pk):
         request,
         'confirmer_suppression.html',
         {
-            'titre': f'Supprimer l\'offre n°{offre.pk}',
+            'titre': f"Supprimer l'offre n°{offre.pk}",
             'objet': str(offre),
             'consequence': 'Cette action est définitive.',
             'url_annuler': 'offres:detail',
             'arg_annuler': offre.pk,
+        },
+    )
+
+
+def creer_offre(request):
+    if request.method == 'POST':
+        form = OffreForm(request.POST)
+        if form.is_valid():
+            offre = form.save()
+            messages.success(request, f'Offre n°{offre.pk} créée.')
+            return redirect('offres:detail', pk=offre.pk)
+    else:
+        form = OffreForm()
+    return render(
+        request,
+        'formulaire.html',
+        {
+            'form': form,
+            'titre': 'Nouvelle offre',
+            'libelle_bouton': 'Créer',
+            'url_annuler': reverse('offres:liste'),
+        },
+    )
+
+
+def modifier_offre(request, pk):
+    offre = get_object_or_404(Offre, pk=pk)
+    if request.method == 'POST':
+        form = OffreForm(request.POST, instance=offre)
+        if form.is_valid():
+            form.save()
+            messages.success(request, f'Offre n°{offre.pk} modifiée.')
+            return redirect('offres:detail', pk=offre.pk)
+    else:
+        form = OffreForm(instance=offre)
+    return render(
+        request,
+        'formulaire.html',
+        {
+            'form': form,
+            'titre': f"Modifier l'offre n°{offre.pk}",
+            'libelle_bouton': 'Enregistrer',
+            'url_annuler': reverse('offres:detail', args=[offre.pk]),
         },
     )

@@ -4,6 +4,7 @@
 
 {% block content %}
 <h2>Véhicules ({{ vehicules|length }})</h2>
+<p><a class="btn" href="{% url 'vehicules:creer' %}">+ Nouveau véhicule</a></p>
 <table>
   <thead>
     <tr><th>Immatriculation</th><th>Type</th><th>Capacité</th><th>Disponible</th><th>Transporteur</th></tr>

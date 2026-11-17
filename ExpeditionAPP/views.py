@@ -1,7 +1,9 @@
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 
+from .forms import ExpeditionForm
 from .models import Expedition
 
 STATUTS_SUPPRIMABLES = (Expedition.Statut.PUBLIEE, Expedition.Statut.ANNULEE)
@@ -64,5 +66,48 @@ def supprimer_expedition(request, reference):
             'consequence': f'{expedition.offres.count()} offre(s) liée(s) seront également supprimée(s).',
             'url_annuler': 'expeditions:detail',
             'arg_annuler': expedition.reference,
+        },
+    )
+
+
+def creer_expedition(request):
+    if request.method == 'POST':
+        form = ExpeditionForm(request.POST)
+        if form.is_valid():
+            expedition = form.save()
+            messages.success(request, f'Expédition {expedition.reference} créée.')
+            return redirect('expeditions:detail', reference=expedition.reference)
+    else:
+        form = ExpeditionForm()
+    return render(
+        request,
+        'formulaire.html',
+        {
+            'form': form,
+            'titre': 'Nouvelle expédition',
+            'libelle_bouton': 'Créer',
+            'url_annuler': reverse('expeditions:liste'),
+        },
+    )
+
+
+def modifier_expedition(request, reference):
+    expedition = get_object_or_404(Expedition, reference=reference)
+    if request.method == 'POST':
+        form = ExpeditionForm(request.POST, instance=expedition)
+        if form.is_valid():
+            form.save()
+            messages.success(request, f'Expédition {expedition.reference} modifiée.')
+            return redirect('expeditions:detail', reference=expedition.reference)
+    else:
+        form = ExpeditionForm(instance=expedition)
+    return render(
+        request,
+        'formulaire.html',
+        {
+            'form': form,
+            'titre': f"Modifier l'expédition {expedition.reference}",
+            'libelle_bouton': 'Enregistrer',
+            'url_annuler': reverse('expeditions:detail', args=[expedition.reference]),
         },
     )
