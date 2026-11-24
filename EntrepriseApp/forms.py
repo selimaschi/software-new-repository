@@ -30,3 +30,8 @@ class EntrepriseForm(forms.ModelForm):
         if self.instance.pk:
             libres |= Q(pk=self.instance.utilisateur_id)
         self.fields['utilisateur'].queryset = Utilisateur.objects.filter(libres)
+
+class InscriptionForm(UserCreationForm):
+    class Meta(UserCreationForm.Meta):
+        model = Utilisateur
+        fields = ('username', 'email', 'telephone')
