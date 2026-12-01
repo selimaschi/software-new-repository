@@ -11,9 +11,9 @@ urlpatterns = [
     path('<int:pk>/', views.detail_entreprise, name='detail'),
     path('<int:pk>/modifier/', views.modifier_entreprise, name='modifier'),
     # --- Version CBV
+    path('ajouter/', views_cbv.EntrepriseCreateView.as_view(), name='ajouter'),
     path('cbv/', views_cbv.EntrepriseListView.as_view(), name='liste_cbv'),
     path('cbv/creer/', views_cbv.EntrepriseCreateView.as_view(), name='creer_cbv'),
     path('cbv/<int:pk>/', views_cbv.EntrepriseDetailView.as_view(), name='detail_cbv'),
     path('cbv/<int:pk>/modifier/', views_cbv.EntrepriseUpdateView.as_view(), name='modifier_cbv'),
-    path('ajouter/', views.EntrepriseCreateView.as_view(), name='ajouter'),
 ]

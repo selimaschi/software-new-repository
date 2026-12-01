@@ -3,6 +3,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 
+from EntrepriseApp.decorators import chargeur_requis
+
 from .forms import ExpeditionForm
 from .models import Expedition
 
@@ -39,10 +41,13 @@ def detail_expedition(request, reference):
     )
 
 
+@chargeur_requis
 @require_http_methods(['GET', 'POST'])
 def supprimer_expedition(request, reference):
     """GET : page de confirmation (aucun effet). POST : suppression réelle."""
-    expedition = get_object_or_404(Expedition, reference=reference)
+    expedition = get_object_or_404(
+        Expedition, reference=reference, entreprise=request.user.entreprise
+    )
 
     if expedition.statut not in STATUTS_SUPPRIMABLES:
         messages.error(
@@ -70,15 +75,19 @@ def supprimer_expedition(request, reference):
     )
 
 
+@chargeur_requis
 def creer_expedition(request):
+    entreprise = request.user.entreprise
     if request.method == 'POST':
-        form = ExpeditionForm(request.POST)
+        form = ExpeditionForm(request.POST, entreprise=entreprise)
         if form.is_valid():
-            expedition = form.save()
+            expedition = form.save(commit=False)
+            expedition.entreprise = entreprise  # fixé côté serveur
+            expedition.save()
             messages.success(request, f'Expédition {expedition.reference} créée.')
             return redirect('expeditions:detail', reference=expedition.reference)
     else:
-        form = ExpeditionForm()
+        form = ExpeditionForm(entreprise=entreprise)
     return render(
         request,
         'formulaire.html',
@@ -91,8 +100,11 @@ def creer_expedition(request):
     )
 
 
+@chargeur_requis
 def modifier_expedition(request, reference):
-    expedition = get_object_or_404(Expedition, reference=reference)
+    expedition = get_object_or_404(
+        Expedition, reference=reference, entreprise=request.user.entreprise
+    )
     if request.method == 'POST':
         form = ExpeditionForm(request.POST, instance=expedition)
         if form.is_valid():

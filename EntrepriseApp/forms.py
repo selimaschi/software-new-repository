@@ -11,6 +11,14 @@ class UtilisateurCreationForm(UserCreationForm):
         fields = ('username', 'email', 'role')
 
 
+class InscriptionForm(UserCreationForm):
+    """Inscription publique : role, is_staff et is_superuser ne sont JAMAIS exposés."""
+
+    class Meta(UserCreationForm.Meta):
+        model = Utilisateur
+        fields = ('username', 'email', 'telephone')
+
+
 class UtilisateurChangeForm(UserChangeForm):
     class Meta(UserChangeForm.Meta):
         model = Utilisateur
@@ -31,7 +39,11 @@ class EntrepriseForm(forms.ModelForm):
             libres |= Q(pk=self.instance.utilisateur_id)
         self.fields['utilisateur'].queryset = Utilisateur.objects.filter(libres)
 
-class InscriptionForm(UserCreationForm):
-    class Meta(UserCreationForm.Meta):
-        model = Utilisateur
-        fields = ('username', 'email', 'telephone')
+
+class MonEntrepriseForm(forms.ModelForm):
+    """Création / modification de SON entreprise : le propriétaire n'est jamais saisi."""
+
+    class Meta:
+        model = Entreprise
+        fields = ['raison_sociale', 'matricule_fiscal', 'type_entreprise', 'adresse']
+        widgets = {'adresse': forms.Textarea(attrs={'rows': 3})}

@@ -4,10 +4,19 @@ from django.shortcuts import redirect
 from django.urls import reverse, reverse_lazy
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
+from EntrepriseApp.mixins import ChargeurRequisMixin
+
 from .forms import ExpeditionForm
 from .models import Expedition
 
 STATUTS_SUPPRIMABLES = (Expedition.Statut.PUBLIEE, Expedition.Statut.ANNULEE)
+
+
+class ExpeditionsDeMonEntrepriseMixin:
+    """Un chargeur ne touche qu'à ses propres expéditions (autrement : 404)."""
+
+    def get_queryset(self):
+        return Expedition.objects.filter(entreprise=self.request.user.entreprise)
 
 
 class ExpeditionListView(ListView):
@@ -46,7 +55,7 @@ class ExpeditionDetailView(DetailView):
         return context
 
 
-class ExpeditionDeleteView(DeleteView):
+class ExpeditionDeleteView(ChargeurRequisMixin, ExpeditionsDeMonEntrepriseMixin, DeleteView):
     """GET : page de confirmation. POST : suppression réelle."""
     model = Expedition
     template_name = 'confirmer_suppression.html'
@@ -54,16 +63,22 @@ class ExpeditionDeleteView(DeleteView):
     slug_url_kwarg = 'reference'
     success_url = reverse_lazy('expeditions:liste_cbv')
 
-    def dispatch(self, request, *args, **kwargs):
+    def _refus_si_non_supprimable(self):
         self.object = self.get_object()
         if self.object.statut not in STATUTS_SUPPRIMABLES:
             messages.error(
-                request,
+                self.request,
                 f"L'expédition {self.object.reference} est « {self.object.get_statut_display()} » : "
                 "seules les expéditions publiées ou annulées peuvent être supprimées.",
             )
             return redirect('expeditions:detail_cbv', reference=self.object.reference)
-        return super().dispatch(request, *args, **kwargs)
+        return None
+
+    def get(self, request, *args, **kwargs):
+        return self._refus_si_non_supprimable() or super().get(request, *args, **kwargs)
+
+    def post(self, request, *args, **kwargs):
+        return self._refus_si_non_supprimable() or super().post(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -84,11 +99,20 @@ class ExpeditionDeleteView(DeleteView):
         return response
 
 
-class ExpeditionCreateView(SuccessMessageMixin, CreateView):
+class ExpeditionCreateView(ChargeurRequisMixin, SuccessMessageMixin, CreateView):
     model = Expedition
     form_class = ExpeditionForm
     template_name = 'formulaire.html'
     success_message = 'Expédition créée.'
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['entreprise'] = self.request.user.entreprise
+        return kwargs
+
+    def form_valid(self, form):
+        form.instance.entreprise = self.request.user.entreprise  # jamais choisi par le client
+        return super().form_valid(form)
 
     def get_success_url(self):
         return reverse('expeditions:detail_cbv', args=[self.object.reference])
@@ -103,7 +127,8 @@ class ExpeditionCreateView(SuccessMessageMixin, CreateView):
         return context
 
 
-class ExpeditionUpdateView(SuccessMessageMixin, UpdateView):
+class ExpeditionUpdateView(ChargeurRequisMixin, ExpeditionsDeMonEntrepriseMixin,
+                           SuccessMessageMixin, UpdateView):
     model = Expedition
     form_class = ExpeditionForm
     template_name = 'formulaire.html'

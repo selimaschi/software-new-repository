@@ -25,11 +25,13 @@
       (il y a {{ offre.created_at|timesince }})</li>
   </ul>
 
-  <a class="btn" href="{% url 'offres:modifier' offre.pk %}">Modifier</a>
-  {% if peut_supprimer %}
-    <a class="btn btn-danger" href="{% url 'offres:supprimer' offre.pk %}">Supprimer</a>
-  {% else %}
-    <p><small>Une offre acceptée ne peut pas être supprimée.</small></p>
+  {% if user.is_authenticated and user.entreprise == offre.transporteur %}
+    <a class="btn" href="{% url 'offres:modifier' offre.pk %}">Modifier</a>
+    {% if peut_supprimer %}
+      <a class="btn btn-danger" href="{% url 'offres:supprimer' offre.pk %}">Supprimer</a>
+    {% else %}
+      <p><small>Une offre acceptée ne peut pas être supprimée.</small></p>
+    {% endif %}
   {% endif %}
 </div>
 {% endblock %}

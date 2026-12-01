@@ -3,6 +3,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 
+from EntrepriseApp.decorators import transporteur_requis
+
 from .forms import OffreForm
 from .models import Offre
 
@@ -28,10 +30,14 @@ def detail_offre(request, pk):
     )
 
 
+@transporteur_requis
 @require_http_methods(['GET', 'POST'])
 def supprimer_offre(request, pk):
     """GET : page de confirmation (aucun effet). POST : suppression réelle."""
-    offre = get_object_or_404(Offre.objects.select_related('expedition', 'transporteur'), pk=pk)
+    offre = get_object_or_404(
+        Offre.objects.select_related('expedition', 'transporteur'),
+        pk=pk, transporteur=request.user.entreprise,
+    )
 
     if offre.statut == Offre.Statut.ACCEPTEE:
         messages.error(request, "Une offre acceptée ne peut pas être supprimée.")
@@ -56,15 +62,19 @@ def supprimer_offre(request, pk):
     )
 
 
+@transporteur_requis
 def creer_offre(request):
+    entreprise = request.user.entreprise
     if request.method == 'POST':
-        form = OffreForm(request.POST)
+        form = OffreForm(request.POST, entreprise=entreprise)
         if form.is_valid():
-            offre = form.save()
+            offre = form.save(commit=False)
+            offre.transporteur = entreprise  # fixé côté serveur
+            offre.save()
             messages.success(request, f'Offre n°{offre.pk} créée.')
             return redirect('offres:detail', pk=offre.pk)
     else:
-        form = OffreForm()
+        form = OffreForm(entreprise=entreprise)
     return render(
         request,
         'formulaire.html',
@@ -77,8 +87,9 @@ def creer_offre(request):
     )
 
 
+@transporteur_requis
 def modifier_offre(request, pk):
-    offre = get_object_or_404(Offre, pk=pk)
+    offre = get_object_or_404(Offre, pk=pk, transporteur=request.user.entreprise)
     if request.method == 'POST':
         form = OffreForm(request.POST, instance=offre)
         if form.is_valid():

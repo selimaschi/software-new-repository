@@ -4,8 +4,17 @@ from django.shortcuts import redirect
 from django.urls import reverse, reverse_lazy
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
+from EntrepriseApp.mixins import TransporteurRequisMixin
+
 from .forms import OffreForm
 from .models import Offre
+
+
+class OffresDeMonEntrepriseMixin:
+    """Un transporteur ne modifie / supprime que SES offres (autrement : 404)."""
+
+    def get_queryset(self):
+        return Offre.objects.filter(transporteur=self.request.user.entreprise)
 
 
 class OffreListView(ListView):
@@ -35,18 +44,24 @@ class OffreDetailView(DetailView):
         return context
 
 
-class OffreDeleteView(DeleteView):
+class OffreDeleteView(TransporteurRequisMixin, OffresDeMonEntrepriseMixin, DeleteView):
     """GET : page de confirmation. POST : suppression réelle."""
     model = Offre
     template_name = 'confirmer_suppression.html'
     success_url = reverse_lazy('offres:liste_cbv')
 
-    def dispatch(self, request, *args, **kwargs):
+    def _refus_si_acceptee(self):
         self.object = self.get_object()
         if self.object.statut == Offre.Statut.ACCEPTEE:
-            messages.error(request, 'Une offre acceptée ne peut pas être supprimée.')
+            messages.error(self.request, 'Une offre acceptée ne peut pas être supprimée.')
             return redirect('offres:detail_cbv', pk=self.object.pk)
-        return super().dispatch(request, *args, **kwargs)
+        return None
+
+    def get(self, request, *args, **kwargs):
+        return self._refus_si_acceptee() or super().get(request, *args, **kwargs)
+
+    def post(self, request, *args, **kwargs):
+        return self._refus_si_acceptee() or super().post(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -67,11 +82,23 @@ class OffreDeleteView(DeleteView):
         return response
 
 
-class OffreCreateView(SuccessMessageMixin, CreateView):
+class OffreCreateView(TransporteurRequisMixin, SuccessMessageMixin, CreateView):
     model = Offre
     form_class = OffreForm
     template_name = 'formulaire.html'
     success_message = 'Offre créée.'
+
+    def get_entreprise_courante(self):
+        return self.request.user.entreprise
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['entreprise'] = self.get_entreprise_courante()
+        return kwargs
+
+    def form_valid(self, form):
+        form.instance.transporteur = self.get_entreprise_courante()  # jamais choisi par le client
+        return super().form_valid(form)
 
     def get_success_url(self):
         return reverse('offres:detail_cbv', args=[self.object.pk])
@@ -86,7 +113,8 @@ class OffreCreateView(SuccessMessageMixin, CreateView):
         return context
 
 
-class OffreUpdateView(SuccessMessageMixin, UpdateView):
+class OffreUpdateView(TransporteurRequisMixin, OffresDeMonEntrepriseMixin,
+                      SuccessMessageMixin, UpdateView):
     model = Offre
     form_class = OffreForm
     template_name = 'formulaire.html'

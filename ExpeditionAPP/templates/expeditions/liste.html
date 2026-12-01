@@ -4,7 +4,9 @@
 
 {% block content %}
 <h2>Expéditions publiées ({{ expeditions|length }})</h2>
-<p><a class="btn" href="{% url 'expeditions:creer' %}">+ Nouvelle expédition</a></p>
+{% if user.entreprise.type_entreprise == 'chargeur' %}
+  <p><a class="btn" href="{% url 'expeditions:creer' %}">+ Nouvelle expédition</a></p>
+{% endif %}
 <ul>
   {% for expedition in expeditions %}
     <li>

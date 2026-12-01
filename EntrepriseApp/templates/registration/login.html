@@ -1,14 +1,15 @@
 {% extends 'base.html' %}
-
 {% block title %}Connexion{% endblock %}
 
 {% block content %}
-<h2>Connexion</h2>
-<form method="post">
+<div class="carte" style="max-width:460px">
+  <h2>Connexion</h2>
+  <form method="post">
     {% csrf_token %}
     {{ form.as_p }}
     <input type="hidden" name="next" value="{{ next }}">
-    <button type="submit">Se connecter</button>
-</form>
-<p>Pas encore de compte ? <a href="{% url 'inscription' %}">Créer un compte</a></p>
+    <button type="submit" class="btn">Se connecter</button>
+  </form>
+  <p>Pas encore de compte ? <a href="{% url 'inscription' %}">Créer un compte</a></p>
+</div>
 {% endblock %}

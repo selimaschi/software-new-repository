@@ -1,18 +1,16 @@
 from django import forms
 
-from EntrepriseApp.models import Entreprise
-
 from .models import Vehicule
 
 
 class VehiculeForm(forms.ModelForm):
     class Meta:
         model = Vehicule
-        fields = ['entreprise', 'immatriculation', 'type_vehicule', 'capacite_kg', 'disponible']
+        # entreprise : jamais fournie par le client, fixée côté serveur
+        fields = ['immatriculation', 'type_vehicule', 'capacite_kg', 'disponible']
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, entreprise=None, **kwargs):
         super().__init__(*args, **kwargs)
-        # Seules les entreprises de type transporteur possèdent des véhicules
-        self.fields['entreprise'].queryset = Entreprise.objects.filter(
-            type_entreprise=Entreprise.TypeEntreprise.TRANSPORTEUR
-        )
+        # Avant is_valid() : permet à Vehicule.clean() de contrôler le type d'entreprise
+        if entreprise is not None and not self.instance.pk:
+            self.instance.entreprise = entreprise

@@ -18,9 +18,15 @@
   </ul>
   <p>{{ expedition.description|default:"Aucune description fournie."|linebreaksbr }}</p>
 
-  <a class="btn" href="{% url 'expeditions:modifier' expedition.reference %}">Modifier</a>
-  {% if peut_supprimer %}
-    <a class="btn btn-danger" href="{% url 'expeditions:supprimer' expedition.reference %}">Supprimer</a>
+  {% if user.is_authenticated %}
+    {% if user.entreprise == expedition.entreprise %}
+      <a class="btn" href="{% url 'expeditions:modifier' expedition.reference %}">Modifier</a>
+      {% if peut_supprimer %}
+        <a class="btn btn-danger" href="{% url 'expeditions:supprimer' expedition.reference %}">Supprimer</a>
+      {% endif %}
+    {% elif user.entreprise.type_entreprise == 'transporteur' and expedition.statut == 'publiee' %}
+      <a class="btn" href="{% url 'offres:creer' %}">Proposer une offre</a>
+    {% endif %}
   {% endif %}
 </div>
 

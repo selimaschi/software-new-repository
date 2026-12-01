@@ -3,6 +3,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 
+from EntrepriseApp.decorators import transporteur_requis
 from OffreAPP.models import Offre
 
 from .forms import VehiculeForm
@@ -36,10 +37,11 @@ def detail_vehicule(request, pk):
     )
 
 
+@transporteur_requis
 @require_http_methods(['GET', 'POST'])
 def supprimer_vehicule(request, pk):
     """GET : page de confirmation (aucun effet). POST : suppression réelle."""
-    vehicule = get_object_or_404(Vehicule, pk=pk)
+    vehicule = get_object_or_404(Vehicule, pk=pk, entreprise=request.user.entreprise)
 
     if _a_offre_acceptee(vehicule):
         messages.error(
@@ -67,15 +69,19 @@ def supprimer_vehicule(request, pk):
     )
 
 
+@transporteur_requis
 def creer_vehicule(request):
+    entreprise = request.user.entreprise
     if request.method == 'POST':
-        form = VehiculeForm(request.POST)
+        form = VehiculeForm(request.POST, entreprise=entreprise)
         if form.is_valid():
-            vehicule = form.save()
+            vehicule = form.save(commit=False)
+            vehicule.entreprise = entreprise  # fixé côté serveur
+            vehicule.save()
             messages.success(request, f'Véhicule {vehicule.immatriculation} créé.')
             return redirect('vehicules:detail', pk=vehicule.pk)
     else:
-        form = VehiculeForm()
+        form = VehiculeForm(entreprise=entreprise)
     return render(
         request,
         'formulaire.html',
@@ -88,8 +94,9 @@ def creer_vehicule(request):
     )
 
 
+@transporteur_requis
 def modifier_vehicule(request, pk):
-    vehicule = get_object_or_404(Vehicule, pk=pk)
+    vehicule = get_object_or_404(Vehicule, pk=pk, entreprise=request.user.entreprise)
     if request.method == 'POST':
         form = VehiculeForm(request.POST, instance=vehicule)
         if form.is_valid():

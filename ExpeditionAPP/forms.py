@@ -1,15 +1,14 @@
 from django import forms
 
-from EntrepriseApp.models import Entreprise
-
 from .models import Expedition
 
 
 class ExpeditionForm(forms.ModelForm):
     class Meta:
         model = Expedition
+        # entreprise et reference : jamais fournies par le client
         fields = [
-            'entreprise', 'ville_depart', 'ville_arrivee', 'poids_kg',
+            'ville_depart', 'ville_arrivee', 'poids_kg',
             'date_souhaitee', 'description', 'statut',
         ]
         widgets = {
@@ -17,12 +16,11 @@ class ExpeditionForm(forms.ModelForm):
             'description': forms.Textarea(attrs={'rows': 3}),
         }
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, entreprise=None, **kwargs):
         super().__init__(*args, **kwargs)
-        # Seules les entreprises de type chargeur peuvent publier une expédition
-        self.fields['entreprise'].queryset = Entreprise.objects.filter(
-            type_entreprise=Entreprise.TypeEntreprise.CHARGEUR
-        )
-        # À la création, le statut est « publiée » par défaut : on ne le demande pas
+        # À la création : entreprise fixée avant is_valid() (pour Expedition.clean())
+        # et statut « publiée » par défaut : on ne le demande pas
         if not self.instance.pk:
+            if entreprise is not None:
+                self.instance.entreprise = entreprise
             del self.fields['statut']

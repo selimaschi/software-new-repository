@@ -24,6 +24,7 @@
            background: #12355b; color: #fff; text-decoration: none; font-size: 1rem; }
     .btn-danger { background: #b3261e; }
     .btn-secondaire { background: #6b7785; }
+    nav .utilisateur { color: #cfd8e3; }
     small, .vide { color: #666; }
   </style>
 </head>
@@ -34,7 +35,26 @@
     <a href="{% url 'vehicules:liste' %}">Véhicules</a>
     <a href="{% url 'offres:liste' %}">Offres</a>
     <a href="{% url 'entreprises:liste' %}">Entreprises</a>
-    <a href="{% url 'admin:index' %}">Administration</a>
+    {% if user.is_authenticated %}
+      {% if user.entreprise.type_entreprise == 'transporteur' %}
+        <a href="{% url 'vehicules:liste' %}">Mes véhicules</a>
+      {% elif user.entreprise.type_entreprise == 'chargeur' %}
+        <a href="{% url 'expeditions:creer' %}">Publier une expédition</a>
+      {% else %}
+        <a href="{% url 'entreprises:ajouter' %}">Créer mon entreprise</a>
+      {% endif %}
+    {% endif %}
+    {% if user.is_staff %}<a href="{% url 'admin:index' %}">Administration</a>{% endif %}
+    {% if user.is_authenticated %}
+      <span class="utilisateur">Connecté : {{ user.username }}</span>
+      <form method="post" action="{% url 'logout' %}" style="display:inline">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-secondaire">Se déconnecter</button>
+      </form>
+    {% else %}
+      <a href="{% url 'login' %}">Se connecter</a>
+      <a href="{% url 'inscription' %}">Créer un compte</a>
+    {% endif %}
   </nav>
   <main>
     {% if messages %}
