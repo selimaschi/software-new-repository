@@ -1,0 +1,5 @@
+$ uv run python agent_chargeur.py EXP-26-09999 --budget 300 --agent http://127.0.0.1:40769
+Agent contacté : Agent Sfax Transport Express
+  tâche 637ac841 créée : TASK_STATE_SUBMITTED
+  TASK_STATE_WORKING           Étude de l'expédition EXP-26-09999...
+  TASK_STATE_REJECTED          Aucune expédition publiée EXP-26-09999.

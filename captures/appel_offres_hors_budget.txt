@@ -1,0 +1,7 @@
+$ uv run python agent_chargeur_multi.py EXP-26-00007 --budget 100 --agents http://127.0.0.1:40769 http://127.0.0.1:57575
+Appel d'offres pour EXP-26-00007 (budget 100.0 TND) :
+  Agent Sfax Transport Express : 755.0 TND en 2 jours
+  Agent Sahel Logistique : 680.0 TND en 2 jours
+  Agent Sfax Transport Express → non : TASK_STATE_CANCELED
+  Agent Sahel Logistique → non : TASK_STATE_CANCELED
+Résultat : aucun transporteur dans le budget

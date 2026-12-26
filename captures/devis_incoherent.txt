@@ -1,0 +1,7 @@
+$ uv run python agent_chargeur.py EXP-26-00007 --budget 900 --agent http://127.0.0.1:55919
+Agent contacté : Agent Agent défaillant
+  tâche 681d3bc8 créée : TASK_STATE_SUBMITTED
+  TASK_STATE_WORKING           Étude de l'expédition EXP-26-00007...
+  TASK_STATE_INPUT_REQUIRED    Devis Agent défaillant : -1.0 TND, livraison en 2 jours (202 TUN 2001). Acceptez-vous ? (oui/non)
+  TASK_STATE_CANCELED          Devis refusé : aucune offre déposée.
+Devis incohérent : {'delai_jours': 2.0, 'prix_tnd': -1.0, 'immatriculation': '202 TUN 2001', 'reference': 'EXP-26-00007', 'vehicule_id': 2.0, 'trajet': 'Tozeur → Sfax'} (reçu de Agent Agent défaillant)

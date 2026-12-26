@@ -1,0 +1,8 @@
+$ uv run python agent_chargeur.py EXP-26-00003 --budget 900 --agent http://127.0.0.1:40769
+Agent contacté : Agent Sfax Transport Express
+  tâche 675c31c8 créée : TASK_STATE_SUBMITTED
+  TASK_STATE_WORKING           Étude de l'expédition EXP-26-00003...
+  TASK_STATE_INPUT_REQUIRED    Devis Sfax Transport Express : 755.0 TND, livraison en 2 jours (201 TUN 1001). Acceptez-vous ? (oui/non)
+Décision du chargeur (755.0 TND, budget 900.0 TND) : oui
+  TASK_STATE_WORKING           Dépôt de l'offre sur TransConnect...
+  TASK_STATE_FAILED            Error executing tool proposer_offre: Données refusées - non_field_errors : Ce transporteur a déjà une offre proposée sur cette expédition.

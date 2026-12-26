@@ -1,0 +1,7 @@
+$ uv run python agent_chargeur.py EXP-26-00004 --budget 50 --agent http://127.0.0.1:40769
+Agent contacté : Agent Sfax Transport Express
+  tâche ef3334a0 créée : TASK_STATE_SUBMITTED
+  TASK_STATE_WORKING           Étude de l'expédition EXP-26-00004...
+  TASK_STATE_INPUT_REQUIRED    Devis Sfax Transport Express : 755.0 TND, livraison en 2 jours (201 TUN 1001). Acceptez-vous ? (oui/non)
+Décision du chargeur (755.0 TND, budget 50.0 TND) : non
+  TASK_STATE_CANCELED          Devis refusé : aucune offre déposée.

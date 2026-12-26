@@ -1,0 +1,18 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<p><strong>{{ total_anomalies }}</strong> anomalie(s) détectée(s).</p>
+{% for c in controles %}
+  <div class="module">
+    <h2>{{ c.titre }} ({{ c.nombre }})</h2>
+    <p>{{ c.regle }}</p>
+    <p class="help">Comment cela peut arriver : {{ c.scenario }}</p>
+    <ul>
+      {% for a in c.anomalies %}
+        <li>{% if a.url %}<a href="{{ a.url }}">{{ a.libelle }}</a>{% else %}{{ a.libelle }}{% endif %}</li>
+      {% empty %}
+        <li>Aucune anomalie.</li>
+      {% endfor %}
+    </ul>
+  </div>
+{% endfor %}
+{% endblock %}
